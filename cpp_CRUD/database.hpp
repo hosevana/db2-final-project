@@ -8,11 +8,14 @@
 #include <mongocxx/database.hpp>
 #include <mongocxx/instance.hpp>
 #include <mongocxx/uri.hpp>
+#include <string>
 
 class MongoDatabase
 {
 public:
     MongoDatabase();
+    MongoDatabase(std::string database);
+    mongocxx::client& getClient();
     mongocxx::database& getDatabase();
 
 private:

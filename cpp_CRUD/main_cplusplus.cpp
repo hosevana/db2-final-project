@@ -31,7 +31,7 @@ int main()
         auto movie = make_document(
             kvp("runtime", 500),
             kvp("title", "How to Make an Example Document in MongoDB"),
-            kvp("year", 2030),
+            kvp("year", 2028),
             kvp("rated", "r"),
             kvp("metacritic", 4), // the critics did NOT like this one
             kvp("type", "movie")
@@ -193,13 +193,13 @@ int main()
         // delete all instances matching the criteria
         collection.delete_many(make_document(
             kvp("year", make_document(
-                kvp("$gt", 2028)
+                kvp("$gt", 2040)
             ))
         ));
         // attempt to find the documents to show they were deleted
         cursor = collection.find(make_document(
             kvp("year", make_document(
-                kvp("$gt", 2028)
+                kvp("$gt", 2040)
             ))
         ), opts);
         if (cursor.begin() != cursor.end())

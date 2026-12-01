@@ -9,3 +9,4 @@ cs_CRUD/bin/
 cs_CRUD/obj/Debug/
 /workspaces/db2-final-project/java_CRUD/target/
 java_CRUD/target/
+py_CRUD/__pycache__/

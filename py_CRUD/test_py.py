@@ -1,7 +1,7 @@
 # Created 2026-10-11 by hosevana 
 # test code to set up connection to atlas
-# last edited: 2026-10-22 by hosevana
-# CODE WORKING AS OF 2026-11-15
+# last edited: 2026-11-30 by nia
+# CODE WORKING AS OF 2026-11-30
 
 import os
 username = os.environ.get("MONGO_USER")

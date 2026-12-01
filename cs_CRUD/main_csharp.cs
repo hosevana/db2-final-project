@@ -1,7 +1,7 @@
 // Created 2026-10-11 by hosevana
 // Test code to setup the git and codespaces
-// Last edited 2026-10-24 by hosevana
-// CODE IS WORKING AS OF 2026-11-15
+// Last edited 2026-12-01 by nia
+// untested as of 2026-12-1
 
 using MongoDB.Driver;
 using MongoDB.Bson;
@@ -18,12 +18,143 @@ var client = new MongoClient(settings);
 
 // Send a ping to confirm a successful connection
 try {
-    var result = client.GetDatabase("admin").RunCommand<BsonDocument>(new BsonDocument("ping", 1));
+    var db = client.GetDatabase("sample_flix");
+    var collection = db.GetCollection<BsonDocument>("movies");
+    var result = db.RunCommand<BsonDocument>(new BsonDocument("ping", 1));
     Console.WriteLine("Pinged your deployment. You successfully connected to MongoDB!");
     Create();
+    var movie = new BsonDocument
+    {
+        {"title", "How to Make an Example Document in MongoDB"},
+        {"year", 2030},
+        {"runtime", 500},
+        {"year", 2028},
+        {"rated", "r"},
+        {"metacritic", 4},
+        {"type", "movie"}
+    };
+    collection.InsertOne(movie);
+    List<BsonDocument> movies =
+    [
+        new BsonDocument
+        {
+            {"title", "Short Example, a Short Film"},
+            {"year", 2030}
+        },
+        new BsonDocument
+        {
+            {"title", "Example 2: Electric Boogaloo"}
+        },
+    ];
+    collection.InsertMany(movies);
     Read();
+    var filter = Builders<BsonDocument>.Filter
+        .Regex("title", "Example");
+    var projection = Builders<BsonDocument>.Projection
+        .Exclude("_id");
+    var results = collection.Find(filter).Project(projection).ToList();
+    if (!results.Any())
+    {
+        Console.WriteLine("No matching documents found.");
+    } else
+    {
+        foreach (BsonDocument doc in results)
+        {
+            Console.WriteLine(doc.ToJson());
+        }
+    }
+
+    Console.WriteLine("Movies from 2009 with IMDB rating > 8.4");
+    filter = Builders<BsonDocument>.Filter.And(
+        Builders<BsonDocument>.Filter.Gt("imdb.rating", 8.4),
+        Builders<BsonDocument>.Filter.Eq("year", 2009)
+    );
+    projection = Builders<BsonDocument>.Projection
+        .Include("title")
+        .Include("year")
+        .Include("imdb.rating")
+        .Exclude("_id");
+    results = collection.Find(filter).Project(projection).ToList();
+    if (!results.Any())
+    {
+        Console.WriteLine("No matching documents found.");
+    } else
+    {
+        foreach (BsonDocument doc in results)
+        {
+            Console.WriteLine(doc.ToJson());
+        }
+    }
+
+    Console.WriteLine("Movies directed by either Christopher Nolan or Stanley Kubrick");
+    filter = Builders<BsonDocument>.Filter.Or(
+        Builders<BsonDocument>.Filter.StringIn("directors", "Christopher Nolan"),
+        Builders<BsonDocument>.Filter.StringIn("directors", "Stanley Kubrick")
+    );
+    projection = Builders<BsonDocument>.Projection
+        .Include("title")
+        .Include("directors")
+        .Exclude("_id");
+    results = collection.Find(filter).Project(projection).ToList();
+    if (!results.Any())
+    {
+        Console.WriteLine("No matching documents found.");
+    } else
+    {
+        foreach (BsonDocument doc in results)
+        {
+            Console.WriteLine(doc.ToJson());
+        }
+    }
     Update();
+    filter = Builders<BsonDocument>.Filter
+        .Eq("title", "Short Example, a Short Film");
+    var update = Builders<BsonDocument>.Update.Set("title", "Short Example, a Slightly Short Film");
+    collection.UpdateOne(filter, update);
+    filter = Builders<BsonDocument>.Filter
+        .Eq("year", 2030);
+    update = Builders<BsonDocument>.Update.Set("year", 2080);
+    collection.UpdateMany(filter, update);
+    // prove we did it
+    filter = Builders<BsonDocument>.Filter
+        .Regex("title", "Example");
+    projection = Builders<BsonDocument>.Projection
+        .Exclude("_id");
+    results = collection.Find(filter).Project(projection).ToList();
+    if (!results.Any())
+    {
+        Console.WriteLine("No matching documents found.");
+    } else
+    {
+        foreach (BsonDocument doc in results)
+        {
+            Console.WriteLine(doc.ToJson());
+        }
+    }
+
     Delete();
+    filter = Builders<BsonDocument>.Filter
+        .Eq("title", "How to Make an Example Document in MongoDB");
+    filter = Builders<BsonDocument>.Filter
+        .Gt("year", 2028);
+    collection.DeleteMany(filter);
+    //prove we did it
+    filter = Builders<BsonDocument>.Filter
+        .Regex("title", "Example");
+    projection = Builders<BsonDocument>.Projection
+        .Exclude("_id");
+    results = collection.Find(filter).Project(projection).ToList();
+    if (!results.Any())
+    {
+        Console.WriteLine("No matching documents found.");
+    } else
+    {
+        foreach (BsonDocument doc in results)
+        {
+            Console.WriteLine(doc.ToJson());
+        }
+    }
+
 } catch (Exception ex) {
     Console.WriteLine(ex);
 }

@@ -83,7 +83,7 @@ public class main_java {
             System.out.println("Movies with directors either Christopher Nolan or Stanley Kubrick");
             filter = Filters.or(
                 Filters.regex("directors", "Christopher Nolan"), 
-                Filters.regex("directors", "Stanely Kubrick")
+                Filters.regex("directors", "Stanley Kubrick")
             );
             result = collection.find(filter).projection(projection);
             if (result.first() == null)

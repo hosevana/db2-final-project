@@ -58,7 +58,7 @@ public class main_java {
                 }
             }
 
-            System.out.println("Movies in 2009 with IMDB score >8.4");
+            System.out.println("Movies in 2009 with IMDB score > 8.4");
             filter = Filters.and(Filters.eq("year", 2009), Filters.gt("imdb.rating", 8.4));
             projection = Projections.fields(
                 Projections.include("title", "year", "imdb.rating"),
@@ -81,9 +81,8 @@ public class main_java {
                 Projections.excludeId()
             );
             System.out.println("Movies with directors either Christopher Nolan or Stanley Kubrick");
-            filter = Filters.or(
-                Filters.regex("directors", "Christopher Nolan"), 
-                Filters.regex("directors", "Stanley Kubrick")
+            filter = Filters.in(
+                "directors", "Stanley Kubrick", "Christopher Nolan"
             );
             result = collection.find(filter).projection(projection);
             if (result.first() == null)

@@ -4,12 +4,13 @@
 # CODE WORKING AS OF 2026-11-30
 
 import os
+import asyncio
+import json
+from pymongo import AsyncMongoClient
+
 username = os.environ.get("MONGO_USER")
 password = os.environ.get("MONGO_PASS")
 
-import asyncio
-from pymongo import AsyncMongoClient
-import json
 async def main():
     uri = f"mongodb+srv://{username}:{password}@project-cluster.2a5curs.mongodb.net/"
     client = AsyncMongoClient(uri)
@@ -86,6 +87,7 @@ async def main():
     query_filter = {"title": "Short Example, a Short Film"}
     update_doc = {"$set": {"title": "Short Example, a Slightly Short Film"}}
     await collection.update_one(query_filter, update_doc)
+    
     query_filter = {"title": {"$regex": "Example"}}
     update_doc = {"$set": {"year": 2080}}
     await collection.update_many(query_filter, update_doc)

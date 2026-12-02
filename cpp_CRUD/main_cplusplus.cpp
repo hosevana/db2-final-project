@@ -111,7 +111,7 @@ int main()
             kvp("title", 1), // do display the title
             kvp("directors", 1)
         ));
-        // one more example
+        // one more example, all movies by either christopher nolan or stanley kubrick
         cursor = collection.find(
             make_document(kvp(
                 "$or", bsoncxx::v_noabi::builder::basic::make_array(

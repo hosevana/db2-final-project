@@ -76,14 +76,14 @@ public class main_java {
                 }
             }
 
+            projection = Projections.fields(
+                Projections.include("title", "directors"),
+                Projections.excludeId()
+            );
             System.out.println("Movies with directors either Christopher Nolan or Stanley Kubrick");
             filter = Filters.or(
                 Filters.regex("directors", "Christopher Nolan"), 
                 Filters.regex("directors", "Stanely Kubrick")
-            );
-            projection = Projections.fields(
-                Projections.include("title", "directors"),
-                Projections.excludeId()
             );
             result = collection.find(filter).projection(projection);
             if (result.first() == null)

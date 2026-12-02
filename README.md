@@ -2,7 +2,9 @@
 Final Project for Integrated Database Systems
 
 ## Connection Instructions
-Start a Codespace on Github with this repository. This make take some time, as the environment setup instructions include installing vcpkg, which can be bulky.
+Note: Tested on Windows 10, should also work on Windows 11, as Codespaces are a separate VM that GitHub runs.
+
+Start a Codespace on GitHub with this repository. This make take some time, as the environment setup instructions include installing vcpkg, which can be bulky.
 ### Python:
   Open a terminal and enter the following commands to run the python project: 
   ```sh

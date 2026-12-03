@@ -13,21 +13,24 @@ using bsoncxx::builder::basic::make_document;
 
 int main()
 {
-    try {
+    try
+    {
+        // connect to database "sample_mflix"
         MongoDatabase mongo("sample_mflix");
         auto& client = mongo.getClient();
-        // same code as the test file, pings deployment and nothing else
+        // ping the client and set the database
         const auto ping_cmd = make_document(kvp("ping", 1));
         auto& db = mongo.getDatabase();
         db.run_command(ping_cmd.view());
         std::cout << "Pinged your deployment. You successfully connected to MongoDB!" << std::endl;
 
+        // set the collection
         auto collection = db["movies"];
         /* **************
             CREATE/INSERT:
         *************** */
         std::cout << "***************\nCREATE/INSERT:\n***************\n";
-        // example movie, not full data
+        // example movie
         auto movie = make_document(
             kvp("runtime", 500),
             kvp("title", "How to Make an Example Document in MongoDB"),
@@ -67,23 +70,24 @@ int main()
                 kvp("$regex", "Example")
             ))
         ), opts);
-        if (cursor.begin() != cursor.end())
+        if (cursor.begin() != cursor.end()) // if its not empty, print everything
         {
             for(auto&& doc : cursor)
             {
                 std::cout << bsoncxx::to_json(doc) << std::endl;
             }
-        } else
+        } else // no matching records found
         {
             std::cout << "No records found.\n";
         }
 
+        // example query
         std::cout << "\nMovies released in 2009 with IMDB rating over 8.4:";
         opts.projection(make_document(
             kvp("_id", 0), // specifically tells the find() function to not display the id
             kvp("title", 1), // do display the title
-            kvp("imdb.rating", 1),
-            kvp("year", 1)
+            kvp("imdb.rating", 1), // do display the imdb rating
+            kvp("year", 1) // display the year
         ));
         // try to find real movies based on an actual query that might be wanted by a user:
         // all movies with imdb ratings over 8.4 that were also released in 2009
@@ -93,7 +97,7 @@ int main()
                 kvp("$gt", 8.4)
             ))
         ), opts);
-            
+        // display the records as json   
         if (cursor.begin() != cursor.end())
         {
             for(auto&& doc : cursor)
@@ -109,12 +113,12 @@ int main()
         opts.projection(make_document(
             kvp("_id", 0), // specifically tells the find() function to not display the id
             kvp("title", 1), // do display the title
-            kvp("directors", 1)
+            kvp("directors", 1) // do display the directors
         ));
         // one more example, all movies by either christopher nolan or stanley kubrick
         cursor = collection.find(
             make_document(kvp(
-                "$or", bsoncxx::v_noabi::builder::basic::make_array(
+                "$or", bsoncxx::v_noabi::builder::basic::make_array( // use or and make an array
                     make_document(kvp("directors", make_document(
                         kvp("$regex", "Christopher Nolan")
                     ))),
@@ -124,6 +128,7 @@ int main()
                 )
             )), opts
         );
+        // display results
         if (cursor.begin() != cursor.end())
         {
             for(auto&& doc : cursor)
@@ -140,8 +145,9 @@ int main()
         ****************** */
         std::cout << "***************\nUPDATE/REPLACE:\n***************\n";
 
-        // update one
+        // update one using a query filter, delete commands also use filters
         auto query_filter = make_document(kvp("title", "Short Example, a Short Film"));
+        // update_doc tells the update_one/update_many commands exactly how to update the documents
         auto update_doc = make_document(kvp("$set", make_document(
             kvp("title", "Short Example, a Slightly Short Film")
         )));
@@ -162,9 +168,10 @@ int main()
         opts.projection(make_document(
             kvp("_id", 0), // specifically tells the find() function to not display the id
             kvp("title", 1), // do display the title
-            kvp("year", 1)
+            kvp("year", 1) // display the year
         ));
 
+        // prove we did by display the documents we updated
         cursor = collection.find(make_document(
             kvp("title", make_document(
                 kvp("$regex", "Example")
@@ -185,7 +192,7 @@ int main()
             DELETE:
         ********* */
         std::cout << "***************\nDELETE:\n***************\n";
-        // delete the first document from the beginning
+        // delete the first documents from the beginning
         // delete_one only deletes the first instance it finds
         collection.delete_one(make_document(
             kvp("title", "How to Make an Example Document in MongoDB")
